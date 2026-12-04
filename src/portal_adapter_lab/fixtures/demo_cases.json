@@ -1,0 +1,13 @@
+{
+  "notice": "Synthetic fixture only. This record does not represent a real case or court.",
+  "cases": {
+    "DEMO-CASE-001": {
+      "case_id": "DEMO-CASE-001",
+      "court": "Synthetic Court Alpha",
+      "case_type": "Demo Civil Matter",
+      "status": "Fixture only; not a live case",
+      "filing_date": "2025-01-15",
+      "source": "synthetic_fixture"
+    }
+  }
+}

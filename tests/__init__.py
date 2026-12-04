@@ -1,0 +1,1 @@
+"""Offline adapter lab tests."""

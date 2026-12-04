@@ -1,0 +1,84 @@
+Transform: AWS::Serverless-2016-10-31
+Description: Offline-only adapter lab with an IAM-authorized API Gateway route.
+
+Resources:
+  CaseHandler:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: portal_adapter_lab.handler.lambda_handler
+      Runtime: python3.12
+      Timeout: 5
+      MemorySize: 128
+      Environment:
+        Variables:
+          ADAPTER_MODE: sandbox
+      Policies:
+        - AWSLambdaBasicExecutionRole
+
+  CaseApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: offline-portal-adapter-lab
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  CasesResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref CaseApi
+      ParentId: !GetAtt CaseApi.RootResourceId
+      PathPart: cases
+
+  CaseIdResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref CaseApi
+      ParentId: !Ref CasesResource
+      PathPart: "{case_id}"
+
+  GetCaseMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref CaseApi
+      ResourceId: !Ref CaseIdResource
+      HttpMethod: GET
+      AuthorizationType: AWS_IAM
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${CaseHandler.Arn}/invocations"
+
+  CaseHandlerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CaseHandler
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${CaseApi}/*/GET/cases/*"
+
+  CaseApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - GetCaseMethod
+    Properties:
+      RestApiId: !Ref CaseApi
+
+  CaseApiStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref CaseApi
+      DeploymentId: !Ref CaseApiDeployment
+      StageName: sandbox
+
+  CaseHandlerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${CaseHandler}"
+      RetentionInDays: 14
+
+Outputs:
+  CaseApiUrl:
+    Description: IAM-authorized API Gateway endpoint for synthetic fixture lookups.
+    Value: !Sub "https://${CaseApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/sandbox"

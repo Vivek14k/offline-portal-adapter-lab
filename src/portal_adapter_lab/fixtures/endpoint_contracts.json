@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "notice": "Logical integration contract only. No upstream endpoint details have been captured or verified.",
+  "endpoints": [
+    {
+      "endpoint_id": "case_lookup",
+      "status": "pending_capture",
+      "method": null,
+      "path": null,
+      "response_schema": null,
+      "evidence_ref": null
+    }
+  ]
+}

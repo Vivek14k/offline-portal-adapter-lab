@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Compile package
+        run: python -m compileall -q src tests
+      - uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+      - name: Validate SAM template
+        run: sam validate --lint --template-file template.yaml
+      - name: Build Lambda package
+        run: sam build --template-file template.yaml

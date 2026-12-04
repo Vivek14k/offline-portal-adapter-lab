@@ -1,0 +1,6 @@
+[project]
+name = "offline-portal-adapter-lab"
+version = "0.1.0"
+description = "Offline-only adapter and Lambda/API Gateway learning scaffold"
+requires-python = ">=3.10"
+dependencies = []
